@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Santa Rosa Locação</title>
+  <meta name="theme-color" content="#dc2626" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Santa Rosa" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ef4444'/%3E%3Cstop offset='100%25' stop-color='%23991b1b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23g)'/%3E%3Ctext x='90' y='112' text-anchor='middle' font-family='Arial,sans-serif' font-size='78' font-weight='bold' fill='%23ffffff'%3ESR%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ef4444'/%3E%3Cstop offset='100%25' stop-color='%23991b1b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23g)'/%3E%3Ctext x='90' y='112' text-anchor='middle' font-family='Arial,sans-serif' font-size='78' font-weight='bold' fill='%23ffffff'%3ESR%3C/text%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class'
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <style>
+    .chk-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .chk-table th, .chk-table td {
+      border: 1px solid #94a3b8;
+      padding: 6px 8px;
+      line-height: 1.3;
+      font-size: 11px;
+    }
+    .chk-table th {
+      background: #e2e8f0;
+      font-weight: 700;
+      text-align: left;
+      color: #0f172a;
+    }
+    .manual-lines {
+      margin-top: 4px;
+    }
+    .manual-line {
+      border-bottom: 1px solid #94a3b8;
+      height: 18px;
+      width: 100%;
+    }
+    @media print {
+      body * { visibility: hidden; }
+      #doc-modal, #doc-modal * { visibility: visible; }
+      #doc-modal { position: fixed; inset: 0; background: #fff; padding: 0; }
+      .no-print { display: none !important; }
+      .page-break { page-break-before: always; }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors">
+  <div class="max-w-3xl mx-auto p-3 sm:p-5 space-y-4">
+    <!-- Cabeçalho -->
+    <header class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200 dark:border-slate-800 space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-11 h-11 rounded-xl bg-red-600 text-white font-bold flex items-center justify-center shrink-0">SR</div>
+          <div class="min-w-0">
+            <h1 class="font-bold text-lg leading-tight truncate">Santa Rosa Locação</h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400 truncate">Frota, Clientes, Contratos & Checklist</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="cloud-badge" class="text-xs px-2.5 py-1 rounded-full bg-red-500/15 text-red-700 dark:text-red-300 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-red-500"></span>
+            <span id="cloud-text">Salvo localmente</span>
+          </span>
+          <button id="theme-btn" type="button" onclick="toggleTheme()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700" title="Alternar tema">
+            <svg id="icon-moon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <svg id="icon-sun" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Abas (sem Modelos) -->
+      <nav class="flex gap-2 overflow-x-auto pb-1">
+        <button data-tab="fleet" onclick="switchTab('fleet')" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-red-600 text-white shrink-0">Frota</button>
+        <button data-tab="clients" onclick="switchTab('clients')" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 shrink-0">Clientes</button>
+        <button data-tab="settings" onclick="switchTab('settings')" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 shrink-0">Carros & Locador</button>
+        <button data-tab="balance" onclick="switchTab('balance')" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 shrink-0">Balanço</button>
+      </nav>
+    </header>
+
+    <!-- ABA FROTA -->
+    <section id="tab-fleet" class="space-y-4">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800">
+          <p class="text-xs text-slate-500 dark:text-slate-400">Total de Veículos</p>
+          <p id="stat-total" class="text-2xl font-bold mt-1">0</p>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800">
+          <p class="text-xs text-slate-500 dark:text-slate-400">Disponíveis</p>
+          <p id="stat-avail" class="text-2xl font-bold text-red-600 mt-1">0</p>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800">
+          <p class="text-xs text-slate-500 dark:text-slate-400">Locados Agora</p>
+          <p id="stat-rented" class="text-2xl font-bold text-amber-500 mt-1">0</p>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800">
+          <p class="text-xs text-slate-500 dark:text-slate-400">Faturamento do Mês</p>
+          <p id="stat-revenue" class="text-xl font-bold text-red-600 mt-1">R$ 0,00</p>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-3">
+        <div class="flex flex-wrap gap-2">
+          <button data-filter="all" onclick="setFilter('all')" class="filter-btn px-3.5 py-1.5 rounded-full text-sm font-semibold bg-red-600 text-white">Todos</button>
+          <button data-filter="available" onclick="setFilter('available')" class="filter-btn px-3.5 py-1.5 rounded-full text-sm font-semibold bg-slate-100 dark:bg-slate-800">Disponíveis</button>
+          <button data-filter="rented" onclick="setFilter('rented')" class="filter-btn px-3.5 py-1.5 rounded-full text-sm font-semibold bg-slate-100 dark:bg-slate-800">Locados</button>
+        </div>
+        <input id="search-input" type="text" oninput="renderFleet()" placeholder="Buscar modelo, placa ou cliente..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none" />
+      </div>
+
+      <div id="fleet-list" class="space-y-3"></div>
+    </section>
+
+    <!-- ABA CLIENTES -->
+    <section id="tab-clients" class="hidden space-y-4">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-3">
+        <div>
+          <h2 class="font-bold text-base">Clientes Salvos</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Toque em Locar para abrir a locação já preenchida e alterar apenas datas, horários e valores.</p>
+        </div>
+        <div class="flex gap-2">
+          <input id="client-search" type="text" oninput="renderClients()" placeholder="Buscar nome, CPF ou celular..." class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none" />
+          <button onclick="openClientModal()" class="px-4 py-2.5 rounded-xl bg-red-600 text-white text-sm font-semibold shrink-0">+ Novo Cliente</button>
+        </div>
+      </div>
+      <div id="clients-list" class="space-y-3"></div>
+    </section>
+
+    <!-- ABA CARROS & LOCADOR -->
+    <section id="tab-settings" class="hidden space-y-4">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-3">
+        <h2 class="font-bold text-base">Dados do Locador (Contrato)</h2>
+        <div class="grid sm:grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs text-slate-500">Nome / Razão Social</label>
+            <input id="lessor-name" type="text" placeholder="Nome / Razão Social" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-500">CPF / CNPJ</label>
+            <input id="lessor-doc" type="text" placeholder="CPF / CNPJ" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-500">Telefone / WhatsApp</label>
+            <input id="lessor-phone" type="text" placeholder="Telefone / WhatsApp" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-500">Cidade / UF</label>
+            <input id="lessor-city" type="text" placeholder="Cidade / UF" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="text-xs text-slate-500">Endereço completo (Rua, nº, bairro)</label>
+            <input id="lessor-address" type="text" placeholder="Ex: Rua ..., nº ..., Bairro" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+        </div>
+        <button onclick="saveLessor()" class="px-4 py-2 rounded-xl bg-red-600 text-white text-sm font-semibold">Salvar Locador</button>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-3">
+        <h2 class="font-bold text-base">Adicionar Veículo</h2>
+        <div class="grid sm:grid-cols-3 gap-3">
+          <input id="car-brand" type="text" placeholder="Marca (ex: Volkswagen)" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          <input id="car-model" type="text" placeholder="Modelo (ex: Gol 1.0)" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          <input id="car-plate" type="text" placeholder="Placa" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          <input id="car-year" type="text" placeholder="Ano" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          <input id="car-color" type="text" placeholder="Cor" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          <input id="car-renavam" type="text" placeholder="RENAVAM" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          <input id="car-daily" type="number" placeholder="Diária (R$)" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          <button onclick="addCar()" class="px-4 py-2 rounded-xl bg-red-600 text-white text-sm font-semibold">+ Adicionar Carro</button>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-3">
+        <h2 class="font-bold text-base">Backup dos Dados</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Exporte um arquivo .json para guardar no Drive ou WhatsApp e importe quando precisar restaurar.</p>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="exportBackupJson()" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-slate-700 text-white text-sm font-semibold">Exportar Backup</button>
+          <label class="px-4 py-2 rounded-xl bg-red-600 text-white text-sm font-semibold cursor-pointer">
+            Importar Backup
+            <input id="backup-file-input" type="file" accept="application/json,.json" onchange="importBackupJson(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA BALANÇO -->
+    <section id="tab-balance" class="hidden space-y-4">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-3">
+        <div>
+          <h2 class="font-bold text-base">Balanço Mensal por Carro</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Veja quanto cada carro rendeu, datas/horários locados e quem estava com o veículo.</p>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="min-w-0 overflow-hidden">
+            <input id="balance-month" type="month" onchange="renderBalance()" class="w-full h-11 min-w-0 max-w-full box-border appearance-none whitespace-nowrap px-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm" />
+          </div>
+          <div class="min-w-0 overflow-hidden">
+            <select id="balance-car" onchange="renderBalance()" class="w-full h-11 min-w-0 max-w-full box-border whitespace-nowrap px-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm">
+              <option value="all">Todos os carros</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Balanço Geral em Círculo -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800">
+        <div class="flex flex-col sm:flex-row items-center gap-5">
+          <div id="balance-donut" class="shrink-0"></div>
+          <div id="balance-legend" class="flex-1 w-full space-y-2 text-sm"></div>
+        </div>
+      </div>
+
+      <div id="balance-list" class="space-y-3"></div>
+      <div id="balance-rentals" class="space-y-2"></div>
+    </section>
+  </div>
+
+  <!-- MODAL LOCAÇÃO -->
+  <div id="rental-modal" class="hidden fixed inset-0 z-50 bg-black/60 p-3 flex items-center justify-center overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-2xl p-5 border border-slate-200 dark:border-slate-800 space-y-3 my-auto">
+      <div class="flex items-center justify-between">
+        <h3 id="rental-title" class="font-bold text-base">Nova Locação</h3>
+        <button onclick="closeRentalModal()" class="text-slate-400 hover:text-slate-200 text-xl font-bold">✕</button>
+      </div>
+
+      <div id="rental-car-wrap" class="space-y-1">
+        <label class="text-xs text-slate-500">Veículo Disponível</label>
+        <select id="r-car" onchange="onRentalCarChange()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"></select>
+      </div>
+
+      <div class="space-y-1">
+        <label class="text-xs text-slate-500">Cliente já cadastrado (1 clique)</label>
+        <select id="r-client-select" onchange="onSelectSavedClient()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"></select>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-2.5">
+        <input id="r-name" type="text" placeholder="Nome completo do cliente" class="sm:col-span-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+        <input id="r-cpf" type="text" oninput="maskCpf(this)" placeholder="CPF" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+        <input id="r-rg" type="text" placeholder="RG" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+        <input id="r-cnh" type="text" placeholder="CNH" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+        <input id="r-phone" type="text" oninput="maskPhone(this)" placeholder="Telefone / WhatsApp" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+        <input id="r-end" type="text" placeholder="Endereço completo do cliente" class="sm:col-span-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div class="min-w-0 overflow-hidden">
+          <label class="text-xs text-slate-500">Data Início</label>
+          <input id="r-start" type="date" onchange="updateRentalTotal()" class="w-full min-w-0 max-w-full box-border appearance-none px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+        </div>
+        <div class="min-w-0 overflow-hidden">
+          <label class="text-xs text-slate-500">Hora Retirada</label>
+          <input id="r-start-time" type="time" value="08:00" onchange="updateRentalTotal()" class="w-full min-w-0 max-w-full box-border appearance-none px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+        </div>
+        <div class="min-w-0 overflow-hidden">
+          <label class="text-xs text-slate-500">Previsão Devolução</label>
+          <input id="r-end-date" type="date" onchange="updateRentalTotal()" class="w-full min-w-0 max-w-full box-border appearance-none px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+        </div>
+        <div class="min-w-0 overflow-hidden">
+          <label class="text-xs text-slate-500">Hora Devolução</label>
+          <input id="r-end-time" type="time" value="08:00" onchange="updateRentalTotal()" class="w-full min-w-0 max-w-full box-border appearance-none px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="text-xs text-slate-500">Diária (R$ / 24h)</label>
+          <input id="r-diaria" type="number" oninput="updateRentalTotal()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+        </div>
+        <div>
+          <label class="text-xs text-slate-500">Pagamento</label>
+          <select id="r-pagamento" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+            <option>PIX</option>
+            <option>Dinheiro</option>
+            <option>Cartão</option>
+            <option>Transferência</option>
+          </select>
+        </div>
+      </div>
+
+      <input id="r-obs" type="text" placeholder="Observações (opcional)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+
+      <div class="flex items-center justify-between bg-slate-100 dark:bg-slate-800 rounded-xl px-3.5 py-2.5 text-sm">
+        <span id="r-total-label">Total estimado</span>
+        <strong id="r-total-val" class="text-red-600">R$ 0,00</strong>
+      </div>
+
+      <div class="flex gap-2 pt-1">
+        <button onclick="saveRental(false)" class="flex-1 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 font-semibold text-sm">Salvar</button>
+        <button onclick="saveRental(true)" class="flex-1 py-2.5 rounded-xl bg-red-600 text-white font-semibold text-sm">Salvar e Imprimir PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CLIENTE -->
+  <div id="client-modal" class="hidden fixed inset-0 z-50 bg-black/60 p-3 flex items-center justify-center">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl p-5 border border-slate-200 dark:border-slate-800 space-y-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-base">Cliente</h3>
+          <p class="text-xs text-slate-500">Cadastro salvo para locações rápidas</p>
+        </div>
+        <button onclick="closeClientModal()" class="text-slate-400 text-xl font-bold">✕</button>
+      </div>
+
+      <div class="space-y-2.5">
+        <div>
+          <label class="text-xs text-slate-500">Nome Completo</label>
+          <input id="c-name" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-xs text-slate-500">CPF</label>
+            <input id="c-cpf" type="text" oninput="maskCpf(this)" placeholder="000.000.000-00" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-500">RG</label>
+            <input id="c-rg" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-500">CNH</label>
+            <input id="c-cnh" type="text" maxlength="11" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+          <div>
+            <label class="text-xs text-slate-500">Telefone / WhatsApp</label>
+            <input id="c-phone" type="text" oninput="maskPhone(this)" placeholder="(00) 00000-0000" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="text-xs text-slate-500">Endereço Completo</label>
+          <input id="c-address" type="text" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+        </div>
+      </div>
+
+      <div class="flex gap-2 pt-1">
+        <button onclick="closeClientModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold">Cancelar</button>
+        <button onclick="saveClient()" class="flex-1 py-2.5 rounded-xl bg-red-600 text-white text-sm font-semibold">Salvar Cliente</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DOCUMENTO (CONTRATO 2 VIAS + CHECKLIST) -->
+  <div id="doc-modal" class="hidden fixed inset-0 z-50 bg-black/80 p-3 overflow-y-auto">
+    <div class="max-w-3xl mx-auto space-y-3 pb-16">
+      <div class="no-print sticky top-0 z-10 flex flex-wrap items-center justify-between gap-2 bg-slate-900 text-white p-3 rounded-2xl shadow-lg">
+        <span class="font-semibold text-sm">Contrato (2 vias) & Checklist</span>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="sendDocWhatsApp()" class="px-3 py-1.5 rounded-xl bg-red-600 text-white text-xs sm:text-sm font-semibold">WhatsApp</button>
+          <button type="button" onclick="printDoc()" class="px-3 py-1.5 rounded-xl bg-sky-600 text-white text-xs sm:text-sm font-semibold">Imprimir / PDF</button>
+          <button type="button" onclick="closeDocModal()" class="px-3 py-1.5 rounded-xl bg-slate-700 text-white text-xs sm:text-sm font-semibold">Fechar</button>
+        </div>
+      </div>
+
+      <!-- CONTRATO (ESPELHO DO CONTRATO ORIGINAL - VIA DUPLICADA NO PDF/IMPRESSÃO) -->
+      <div id="doc-contract-sheet" class="bg-white text-slate-900 rounded-xl p-5 sm:p-7 shadow space-y-2.5 text-[11px] leading-snug"></div>
+
+      <!-- CHECKLIST PÁGINA ÚNICA -->
+      <div id="doc-checklist-sheet" class="page-break bg-white text-slate-900 rounded-xl p-5 sm:p-7 shadow space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 border border-slate-800 text-xs">
+          <div class="p-2.5 sm:border-r border-b sm:border-b-0 border-slate-800">
+            <p class="font-bold text-red-700">SANTA ROSA LOCAÇÃO</p>
+            <p class="text-[10px] text-slate-600">LOCAÇÃO DE VEÍCULOS LEVES E UTILITÁRIOS</p>
+            <p id="chk-lessor-contact" class="text-[10px] text-slate-700 mt-1"></p>
+          </div>
+          <div class="p-2.5 sm:border-r border-b sm:border-b-0 border-slate-800 sm:text-center">
+            <p class="font-bold">FICHA DE VISTORIA E CHECKLIST DE LOCAÇÃO</p>
+            <p class="text-[10px] text-slate-600 mt-0.5">MODALIDADE: ☐ Diária &nbsp; ☐ Semanal &nbsp; ☐ Mensal &nbsp; ☐ Aplicativo</p>
+          </div>
+          <div id="chk-dates" class="p-2.5 text-[11px] space-y-0.5"></div>
+        </div>
+
+        <div id="chk-info" class="border border-slate-800 p-2.5 text-xs space-y-1.5"></div>
+
+        <div class="border border-slate-800 p-2.5 space-y-1.5">
+          <p class="text-[11px] font-bold">3. INSPEÇÃO VISUAL DE LATARIA, VIDROS E FARÓIS (ASSINALE NO DIAGRAMA CONFORME LEGENDA)</p>
+          <p class="text-[10px] text-slate-600">Legenda de avarias: [X] Amassado / Batido • [R] Riscado / Arranhado • [Q] Quebrado / Trincado • [F] Faltando Peça • Nota: (S) Saída / (D) Devolução</p>
+          <div id="chk-car-svg"></div>
+        </div>
+
+        <div class="space-y-1">
+          <p class="text-[11px] font-bold">4. CONFERÊNCIA DE EQUIPAMENTOS, ACESSÓRIOS E FUNCIONAMENTO (S = SIM / N = NÃO)</p>
+          <div class="overflow-x-auto">
+            <table class="chk-table min-w-[360px]">
+              <thead>
+                <tr>
+                  <th>Item / Acessório</th>
+                  <th class="w-24 text-center whitespace-nowrap">Saída S/N</th>
+                  <th class="w-24 text-center whitespace-nowrap">Dev. S/N</th>
+                  <th>Item / Acessório</th>
+                  <th class="w-24 text-center whitespace-nowrap">Saída S/N</th>
+                  <th class="w-24 text-center whitespace-nowrap">Dev. S/N</th>
+                </tr>
+              </thead>
+              <tbody id="chk-items"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- CHECKLIST SEÇÃO 5 (JUNTO NA MESMA FOLHA A4) -->
+        <div class="border border-slate-800 p-3 space-y-2.5 text-xs">
+          <p class="text-[11px] font-bold border-b border-slate-400 pb-1">5. NÍVEL DE COMBUSTÍVEL, ESTADO DOS PNEUS E CONDIÇÕES DE LIMPEZA</p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-[11px]">
+            <div class="border border-slate-400 p-2">
+              <p class="font-bold mb-1">ESTADO DOS PNEUS</p>
+              <p>Diant. Esq.: ☐ Bom ☐ 1/2 Vida ☐ Ruim</p>
+              <p>Diant. Dir.: ☐ Bom ☐ 1/2 Vida ☐ Ruim</p>
+              <p>Tras. Esq.: ☐ Bom ☐ 1/2 Vida ☐ Ruim</p>
+              <p>Tras. Dir.: ☐ Bom ☐ 1/2 Vida ☐ Ruim</p>
+            </div>
+            <div class="border border-slate-400 p-2 flex flex-col justify-between">
+              <p class="font-bold mb-1">MARCADOR DE COMBUSTÍVEL (SAÍDA)</p>
+              <div class="my-1.5">
+                <div class="relative h-2 bg-slate-200 rounded-full border border-slate-500">
+                  <div class="absolute left-0 top-0 bottom-0 w-[16%] bg-red-600 rounded-l-full"></div>
+                </div>
+                <div class="flex justify-between text-[9.5px] font-bold mt-1.5 text-slate-800">
+                  <span class="text-red-700">| R</span>
+                  <span>| 1/4</span>
+                  <span>| 1/2</span>
+                  <span>| 3/4</span>
+                  <span>| 4/4</span>
+                </div>
+              </div>
+              <p class="text-[9.5px] text-slate-600">Circule ou risque o nível na escala.</p>
+            </div>
+            <div class="border border-slate-400 p-2">
+              <p class="font-bold mb-1">LIMPEZA E ODOR</p>
+              <p>Saída: ☐ Limpo ☐ Sujo / Odor</p>
+              <p>Devolução: ☐ Limpo ☐ Sujo / Odor</p>
+            </div>
+          </div>
+
+          <div class="border border-slate-400 p-2 text-[11px]">
+            <p class="font-bold">OBSERVAÇÕES / AVARIAS DETALHADAS:</p>
+            <div id="chk-obs" class="mt-1"></div>
+          </div>
+
+          <div class="border border-slate-400 p-2 text-[10px] text-slate-700 leading-relaxed">
+            <strong>TERMO DE RESPONSABILIDADE:</strong> O Locatário declara ter vistoriado o veículo acima identificado, recebendo-o em perfeitas condições de uso e funcionamento, salvo as ressalvas assinaladas nesta ficha. Compromete-se a devolvê-lo nas mesmas condições, com o mesmo nível de combustível e limpeza, responsabilizando-se por multas de trânsito, infrações, franquia de seguro/avarias, chaves, documentos e acessórios faltantes durante o período da locação.
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="border border-slate-800 p-3 h-28 flex flex-col justify-between">
+              <div class="flex justify-between text-[10px] font-bold">
+                <span>VISTORIA DE SAÍDA (RETIRADA)</span>
+                <span id="chk-out-date"></span>
+              </div>
+              <div class="grid grid-cols-2 gap-3 pt-6 text-center text-[10px] text-slate-600">
+                <span class="border-t border-slate-600 pt-1">Assinatura do Locatário</span>
+                <span class="border-t border-slate-600 pt-1">Vistoriador • Santa Rosa</span>
+              </div>
+            </div>
+            <div class="border border-slate-800 p-3 h-28 flex flex-col justify-between">
+              <div class="flex justify-between text-[10px] font-bold">
+                <span>VISTORIA DE ENTRADA (DEVOLUÇÃO)</span>
+                <span id="chk-in-date"></span>
+              </div>
+              <div class="grid grid-cols-2 gap-3 pt-6 text-center text-[10px] text-slate-600">
+                <span class="border-t border-slate-600 pt-1">Assinatura do Locatário</span>
+                <span class="border-t border-slate-600 pt-1">Vistoriador • Santa Rosa</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST / FALLBACK DE AÇÃO -->
+  <div id="doc-toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] bg-slate-900 text-white text-xs px-4 py-2.5 rounded-full shadow-lg border border-slate-700"></div>
+
+  <script>
+    const STORAGE_KEY = 'santa_rosa_locacao_v1';
+    let currentFilter = 'all';
+    let editingClientId = null;
+    let activeCarIdForRental = null;
+    let activeDocRental = null;
+
+    const defaultState = {
+      theme: 'light',
+      lessor: {
+        name: 'Valdir Carneiro Santa Rosa',
+        doc: '88731030572',
+        phone: '75999001122',
+        city: 'Iaçu - BA',
+        address: 'Rua Coronel João Mendes, 31, Centro - Feira de Santana - BA, CEP 44002424'
+      },
+      cars: [
+        { id: 'c1', brand: 'VW', model: 'FOX CL MBV', plate: 'GBI 2H53', year: '2017/2018', color: 'BRANCA', km: '42.300 km', renavam: '01128754859', daily: 140, status: 'available', rental: null },
+        { id: 'c2', brand: 'Chevrolet', model: 'Onix LT 1.0', plate: 'SJK8B20', year: '2024', color: 'Branca', km: '28.150 km', renavam: '', daily: 160, status: 'available', rental: null },
+        { id: 'c3', brand: 'Fiat', model: 'Strada Freedom', plate: 'PLQ2C88', year: '2023', color: 'Vermelho', km: '51.800 km', renavam: '', daily: 210, status: 'available', rental: null }
+      ],
+      clients: [
+        { id: 'cl1', name: 'Senival José da Paixão', cpf: '621.297.085-87', rg: '337630537', cnh: '', phone: '75999001122', address: 'Rua Beira Rio 309 A, Boiadeira, Iaçu Bahia, CEP: 46860-000' }
+      ],
+      rentals: []
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return { ...structuredClone(defaultState), ...parsed };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('doc-toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function formatMoney(v) {
+      return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function formatDateBR(iso) {
+      if (!iso || !iso.includes('-')) return iso || '-';
+      const [y, m, d] = iso.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function formatDateTimeBR(iso, time) {
+      const d = formatDateBR(iso);
+      return time ? `${d} às ${time}` : d;
+    }
+
+    function formatDateExtensoBA(iso) {
+      const months = [
+        'JANEIRO', 'FEVEREIRO', 'MARÇO', 'ABRIL', 'MAIO', 'JUNHO',
+        'JULHO', 'AGOSTO', 'SETEMBRO', 'OUTUBRO', 'NOVEMBRO', 'DEZEMBRO'
+      ];
+      if (!iso || !iso.includes('-')) return 'IAÇU, 12 DE SETEMBRO DE 2026';
+      const [y, m, d] = iso.split('-');
+      const monthName = months[Number(m) - 1] || m;
+      return `IAÇU, ${String(Number(d)).padStart(2, '0')} DE ${monthName} DE ${y}`;
+    }
+
+    function calcDuration(startDate, startTime, endDate, endTime) {
+      const st = startTime || '08:00';
+      const et = endTime || '08:00';
+      const d1 = new Date(`${startDate}T${st}:00`);
+      const d2 = new Date(`${endDate}T${et}:00`);
+      let diffHours = (d2 - d1) / 3600000;
+      if (!Number.isFinite(diffHours) || diffHours <= 0) diffHours = 24;
+
+      const fullDays = Math.floor(diffHours / 24);
+      const remHours = Math.round((diffHours - fullDays * 24) * 10) / 10;
+      const billedDays = diffHours / 24;
+
+      let label = '';
+      if (fullDays > 0 && remHours > 0) {
+        label = `${fullDays} dia${fullDays > 1 ? 's' : ''} e ${String(remHours).replace('.', ',')}h`;
+      } else if (fullDays > 0) {
+        label = `${fullDays} diária${fullDays > 1 ? 's' : ''}`;
+      } else {
+        label = `${String(remHours).replace('.', ',')} hora${remHours !== 1 ? 's' : ''}`;
+      }
+
+      return { diffHours, fullDays, remHours, billedDays, label };
+    }
+
+    function applyTheme() {
+      const isDark = state.theme === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      document.getElementById('icon-moon').classList.toggle('hidden', isDark);
+      document.getElementById('icon-sun').classList.toggle('hidden', !isDark);
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      saveState();
+      applyTheme();
+      renderBalance();
+    }
+
+    function switchTab(tab) {
+      ['fleet', 'clients', 'settings', 'balance'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold shrink-0 ' +
+          (active ? 'bg-red-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200');
+      });
+      if (tab === 'clients') renderClients();
+      if (tab === 'settings') loadSettingsForm();
+      if (tab === 'balance') renderBalance();
+    }
+
+    function setFilter(f) {
+      currentFilter = f;
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        const active = btn.dataset.filter === f;
+        btn.className = 'filter-btn px-3.5 py-1.5 rounded-full text-sm font-semibold ' +
+          (active ? 'bg-red-600 text-white' : 'bg-slate-100 dark:bg-slate-800');
+      });
+      renderFleet();
+    }
+
+    function renderFleet() {
+      const q = (document.getElementById('search-input').value || '').toLowerCase().trim();
+      const total = state.cars.length;
+      const rented = state.cars.filter(c => c.status === 'rented').length;
+      const avail = total - rented;
+
+      const now = new Date();
+      const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      const rev = state.rentals
+        .filter(r => (r.startDate || '').startsWith(ym))
+        .reduce((sum, r) => sum + Number(r.total || 0), 0);
+
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-avail').textContent = avail;
+      document.getElementById('stat-rented').textContent = rented;
+      document.getElementById('stat-revenue').textContent = formatMoney(rev);
+
+      const list = state.cars.filter(c => {
+        if (currentFilter === 'available' && c.status !== 'available') return false;
+        if (currentFilter === 'rented' && c.status !== 'rented') return false;
+        if (!q) return true;
+        const clientName = c.rental?.clientName || '';
+        return `${c.brand} ${c.model} ${c.plate} ${clientName}`.toLowerCase().includes(q);
+      });
+
+      const container = document.getElementById('fleet-list');
+      container.innerHTML = list.map(c => {
+        const isRented = c.status === 'rented';
+        return `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border ${isRented ? 'border-amber-400/60' : 'border-slate-200 dark:border-slate-800'} space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <p class="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">${c.brand}</p>
+                <h3 class="text-lg font-bold text-red-600 dark:text-red-400">${c.model}</h3>
+              </div>
+              <span class="text-xs font-semibold px-3 py-1 rounded-full ${isRented ? 'bg-amber-500/15 text-amber-600 dark:text-amber-300' : 'bg-red-500/15 text-red-700 dark:text-red-300'}">
+                ${isRented ? 'Locado' : 'Disponível'}
+              </span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-y-1 text-xs border-b border-slate-200 dark:border-slate-800 pb-3">
+              <p class="text-slate-600 dark:text-slate-400">Placa: <strong class="text-slate-900 dark:text-slate-100">${c.plate}</strong></p>
+              <p class="text-slate-600 dark:text-slate-400">Ano: <strong class="text-slate-900 dark:text-slate-100">${c.year}</strong></p>
+              <p class="text-slate-600 dark:text-slate-400">Cor: <strong class="text-slate-900 dark:text-slate-100">${c.color}</strong></p>
+            </div>
+
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <p class="text-[10px] uppercase text-slate-500">Diária (24h)</p>
+                <p class="text-lg font-bold">${formatMoney(c.daily)}</p>
+              </div>
+              ${isRented ? `
+                <div class="flex items-center gap-2">
+                  <div class="text-right text-xs mr-1">
+                    <p class="font-semibold text-amber-600 dark:text-amber-300">COM: ${c.rental.clientName.split(' ')[0]}</p>
+                    <p class="text-slate-500">Até ${formatDateBR(c.rental.endDate)}${c.rental.endTime ? ' ' + c.rental.endTime : ''}</p>
+                  </div>
+                  <button onclick="openDocByRentalId('${c.rental.id}')" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">PDF</button>
+                  <button onclick="returnCar('${c.id}')" class="px-3.5 py-2 rounded-xl bg-amber-500 text-white text-xs font-semibold">Devolver</button>
+                </div>
+              ` : `
+                <button onclick="openRentalModal('${c.id}')" class="px-4 py-2.5 rounded-xl bg-red-600 text-white text-sm font-semibold">Locar agora →</button>
+              `}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderClients() {
+      const q = (document.getElementById('client-search').value || '').toLowerCase().trim();
+      const list = state.clients.filter(cl =>
+        `${cl.name} ${cl.cpf} ${cl.phone} ${cl.address}`.toLowerCase().includes(q)
+      );
+      const container = document.getElementById('clients-list');
+      container.innerHTML = list.map(cl => {
+        const count = state.rentals.filter(r => r.clientName === cl.name).length;
+        const phoneDigits = (cl.phone || '').replace(/\D/g, '');
+        const waNumber = phoneDigits.startsWith('55') ? phoneDigits : '55' + phoneDigits;
+        const phoneHtml = phoneDigits
+          ? `<a href="https://wa.me/${waNumber}" target="_blank" rel="noopener noreferrer" class="text-red-600 dark:text-red-400 font-semibold hover:underline">${cl.phone}</a>`
+          : '<span>Sem telefone</span>';
+        return `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 class="font-bold text-base">${cl.name}</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">${phoneHtml} • ${count} locação(ões)</p>
+              </div>
+              <button onclick="openRentalFromClient('${cl.id}')" class="px-3.5 py-1.5 rounded-xl bg-red-600 text-white text-xs font-semibold">Locar</button>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-400">${cl.address || ''}</p>
+            <div class="flex gap-2 pt-1">
+              <button onclick="editClient('${cl.id}')" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-xs font-semibold">Editar</button>
+              <button onclick="deleteClient('${cl.id}')" class="px-3 py-1.5 rounded-xl bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-400 text-xs font-semibold">Excluir</button>
+            </div>
+          </div>
+        `;
+      }).join('') || '<p class="text-sm text-slate-500 text-center py-6">Nenhum cliente encontrado.</p>';
+    }
+
+    function openClientModal(client = null) {
+      editingClientId = client ? client.id : null;
+      document.getElementById('c-name').value = client?.name || '';
+      document.getElementById('c-cpf').value = client?.cpf || '';
+      document.getElementById('c-rg').value = client?.rg || '';
+      document.getElementById('c-cnh').value = client?.cnh || '';
+      document.getElementById('c-phone').value = client?.phone || '';
+      document.getElementById('c-address').value = client?.address || '';
+      document.getElementById('client-modal').classList.remove('hidden');
+    }
+
+    function closeClientModal() {
+      document.getElementById('client-modal').classList.add('hidden');
+      editingClientId = null;
+    }
+
+    function editClient(id) {
+      const cl = state.clients.find(c => c.id === id);
+      if (cl) openClientModal(cl);
+    }
+
+    function deleteClient(id) {
+      state.clients = state.clients.filter(c => c.id !== id);
+      saveState();
+      renderClients();
+    }
+
+    function saveClient() {
+      const name = document.getElementById('c-name').value.trim();
+      if (!name) return alert('Informe o nome do cliente.');
+      const payload = {
+        id: editingClientId || 'cl_' + Date.now(),
+        name,
+        cpf: document.getElementById('c-cpf').value.trim(),
+        rg: document.getElementById('c-rg').value.trim(),
+        cnh: document.getElementById('c-cnh').value.trim(),
+        phone: document.getElementById('c-phone').value.trim(),
+        address: document.getElementById('c-address').value.trim()
+      };
+      if (editingClientId) {
+        state.clients = state.clients.map(c => c.id === editingClientId ? payload : c);
+      } else {
+        state.clients.unshift(payload);
+      }
+      saveState();
+      closeClientModal();
+      renderClients();
+    }
+
+    function maskCpf(input) {
+      let v = input.value.replace(/\D/g, '').slice(0, 11);
+      v = v.replace(/(\d{3})(\d)/, '$1.$2')
+           .replace(/(\d{3})(\d)/, '$1.$2')
+           .replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+      input.value = v;
+    }
+
+    function maskPhone(input) {
+      let v = input.value.replace(/\D/g, '').slice(0, 11);
+      if (v.length > 6) {
+        v = v.replace(/(\d{2})(\d{5})(\d{0,4})/, '($1) $2-$3');
+      } else if (v.length > 2) {
+        v = v.replace(/(\d{2})(\d{0,5})/, '($1) $2');
+      }
+      input.value = v;
+    }
+
+    function openRentalModal(carId = null, prefillClient = null) {
+      activeCarIdForRental = carId;
+      const availCars = state.cars.filter(c => c.status === 'available');
+      const select = document.getElementById('r-car');
+      select.innerHTML = availCars.map(c => `<option value="${c.id}">${c.brand} ${c.model} (${c.plate})</option>`).join('');
+
+      const car = state.cars.find(c => c.id === carId) || availCars[0];
+      if (!car) return alert('Nenhum veículo disponível.');
+      select.value = car.id;
+
+      document.getElementById('rental-car-wrap').classList.toggle('hidden', Boolean(carId));
+      document.getElementById('rental-title').textContent = `${car.brand} ${car.model} • ${car.plate}`;
+
+      const clientSelect = document.getElementById('r-client-select');
+      clientSelect.innerHTML = '<option value="">-- Selecionar cliente salvo --</option>' +
+        state.clients.map(cl => `<option value="${cl.id}">${cl.name}</option>`).join('');
+
+      const now = new Date();
+      const today = now.toISOString().slice(0, 10);
+      const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+      const currentTime = `${String(now.getHours()).padStart(2, '0')}:00`;
+      document.getElementById('r-start').value = today;
+      document.getElementById('r-start-time').value = currentTime;
+      document.getElementById('r-end-date').value = tomorrow;
+      document.getElementById('r-end-time').value = currentTime;
+      document.getElementById('r-diaria').value = car.daily;
+      document.getElementById('r-obs').value = '';
+
+      fillRentalClient(prefillClient);
+      updateRentalTotal();
+      document.getElementById('rental-modal').classList.remove('hidden');
+    }
+
+    function openRentalFromClient(clientId) {
+      const cl = state.clients.find(c => c.id === clientId);
+      openRentalModal(null, cl || null);
+    }
+
+    function onRentalCarChange() {
+      const car = state.cars.find(c => c.id === document.getElementById('r-car').value);
+      if (car) {
+        document.getElementById('rental-title').textContent = `${car.brand} ${car.model} • ${car.plate}`;
+        document.getElementById('r-diaria').value = car.daily;
+        updateRentalTotal();
+      }
+    }
+
+    function onSelectSavedClient() {
+      const cl = state.clients.find(c => c.id === document.getElementById('r-client-select').value);
+      fillRentalClient(cl || null);
+    }
+
+    function fillRentalClient(cl) {
+      document.getElementById('r-name').value = cl?.name || '';
+      document.getElementById('r-cpf').value = cl?.cpf || '';
+      document.getElementById('r-rg').value = cl?.rg || '';
+      document.getElementById('r-cnh').value = cl?.cnh || '';
+      document.getElementById('r-phone').value = cl?.phone || '';
+      document.getElementById('r-end').value = cl?.address || '';
+    }
+
+    function closeRentalModal() {
+      document.getElementById('rental-modal').classList.add('hidden');
+    }
+
+    function updateRentalTotal() {
+      const startDate = document.getElementById('r-start').value;
+      const startTime = document.getElementById('r-start-time').value;
+      const endDate = document.getElementById('r-end-date').value;
+      const endTime = document.getElementById('r-end-time').value;
+      const dur = calcDuration(startDate, startTime, endDate, endTime);
+      const daily = Number(document.getElementById('r-diaria').value || 0);
+      const total = Math.round(dur.billedDays * daily * 100) / 100;
+
+      document.getElementById('r-total-label').textContent = `Total estimado (${dur.label})`;
+      document.getElementById('r-total-val').textContent = formatMoney(total);
+    }
+
+    function saveRental(openPdfAfter) {
+      const carId = activeCarIdForRental || document.getElementById('r-car').value;
+      const car = state.cars.find(c => c.id === carId);
+      const clientName = document.getElementById('r-name').value.trim();
+      if (!car || !clientName) return alert('Selecione o veículo e informe o nome do cliente.');
+
+      const startDate = document.getElementById('r-start').value;
+      const startTime = document.getElementById('r-start-time').value || '08:00';
+      const endDate = document.getElementById('r-end-date').value;
+      const endTime = document.getElementById('r-end-time').value || '08:00';
+      const daily = Number(document.getElementById('r-diaria').value || car.daily);
+      const dur = calcDuration(startDate, startTime, endDate, endTime);
+      const total = Math.round(dur.billedDays * daily * 100) / 100;
+
+      const rental = {
+        id: 'r_' + Date.now(),
+        carId: car.id,
+        carLabel: `${car.brand} ${car.model} (${car.plate})`,
+        clientName,
+        cpf: document.getElementById('r-cpf').value.trim(),
+        rg: document.getElementById('r-rg').value.trim(),
+        cnh: document.getElementById('r-cnh').value.trim(),
+        phone: document.getElementById('r-phone').value.trim(),
+        address: document.getElementById('r-end').value.trim(),
+        startDate,
+        startTime,
+        endDate,
+        endTime,
+        daily,
+        days: Number(dur.billedDays.toFixed(2)),
+        hours: Number(dur.diffHours.toFixed(1)),
+        durationLabel: dur.label,
+        total,
+        payment: document.getElementById('r-pagamento').value,
+        obs: document.getElementById('r-obs').value.trim()
+      };
+
+      car.status = 'rented';
+      car.rental = rental;
+      state.rentals.unshift(rental);
+      saveState();
+      closeRentalModal();
+      renderFleet();
+      if (openPdfAfter) openDocByRentalId(rental.id);
+    }
+
+    function returnCar(carId) {
+      const car = state.cars.find(c => c.id === carId);
+      if (!car) return;
+      car.status = 'available';
+      car.rental = null;
+      saveState();
+      renderFleet();
+    }
+
+    function loadSettingsForm() {
+      const l = state.lessor;
+      document.getElementById('lessor-name').value = l.name || '';
+      document.getElementById('lessor-doc').value = l.doc || '';
+      document.getElementById('lessor-phone').value = l.phone || '';
+      document.getElementById('lessor-city').value = l.city || '';
+      document.getElementById('lessor-address').value = l.address || '';
+    }
+
+    function saveLessor() {
+      state.lessor = {
+        name: document.getElementById('lessor-name').value.trim(),
+        doc: document.getElementById('lessor-doc').value.trim(),
+        phone: document.getElementById('lessor-phone').value.trim(),
+        city: document.getElementById('lessor-city').value.trim(),
+        address: document.getElementById('lessor-address').value.trim()
+      };
+      saveState();
+      alert('Dados do locador salvos.');
+    }
+
+    function exportBackupJson() {
+      try {
+        const payload = {
+          app: 'santa_rosa_locacao',
+          exportedAt: new Date().toISOString(),
+          data: state
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const dateTag = new Date().toISOString().slice(0, 10);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `backup_santa_rosa_${dateTag}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 3000);
+        showToast('Backup exportado com sucesso.');
+      } catch {
+        showToast('Não foi possível exportar o backup.');
+      }
+    }
+
+    function importBackupJson(event) {
+      const file = event?.target?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || '{}'));
+          const imported = parsed && parsed.data ? parsed.data : parsed;
+          if (!imported || !Array.isArray(imported.cars) || !Array.isArray(imported.clients)) {
+            showToast('Arquivo de backup inválido.');
+            return;
+          }
+          state = {
+            ...structuredClone(defaultState),
+            ...imported,
+            lessor: { ...structuredClone(defaultState.lessor), ...(imported.lessor || {}) }
+          };
+          saveState();
+          applyTheme();
+          loadSettingsForm();
+          renderFleet();
+          renderClients();
+          renderBalance();
+          showToast('Backup restaurado com sucesso.');
+        } catch {
+          showToast('Erro ao ler o arquivo JSON.');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function addCar() {
+      const brand = document.getElementById('car-brand').value.trim();
+      const model = document.getElementById('car-model').value.trim();
+      const plate = document.getElementById('car-plate').value.trim().toUpperCase();
+      if (!brand || !model || !plate) return alert('Preencha marca, modelo e placa.');
+      state.cars.push({
+        id: 'c_' + Date.now(),
+        brand,
+        model,
+        plate,
+        year: document.getElementById('car-year').value.trim() || '-',
+        color: document.getElementById('car-color').value.trim() || '-',
+        renavam: document.getElementById('car-renavam').value.trim() || '',
+        daily: Number(document.getElementById('car-daily').value || 120),
+        status: 'available',
+        rental: null
+      });
+      saveState();
+      renderFleet();
+      switchTab('fleet');
+    }
+
+    function renderBalance() {
+      const monthInput = document.getElementById('balance-month');
+      if (!monthInput.value) {
+        const now = new Date();
+        monthInput.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      }
+      const ym = monthInput.value;
+      const select = document.getElementById('balance-car');
+      const prev = select.value || 'all';
+      select.innerHTML = '<option value="all">Todos os carros</option>' +
+        state.cars.map(c => `<option value="${c.id}">${c.brand} ${c.model} (${c.plate})</option>`).join('');
+      select.value = prev;
+
+      const filteredRentals = state.rentals.filter(r => {
+        const okMonth = (r.startDate || '').startsWith(ym);
+        const okCar = select.value === 'all' || r.carId === select.value;
+        return okMonth && okCar;
+      });
+
+      const colors = ['#dc2626', '#0ea5e9', '#f59e0b', '#8b5cf6', '#334155'];
+      const carTotals = state.cars
+        .filter(c => select.value === 'all' || c.id === select.value)
+        .map((c, idx) => {
+          const sum = filteredRentals.filter(r => r.carId === c.id).reduce((acc, r) => acc + Number(r.total || 0), 0);
+          return { car: c, total: sum, color: colors[idx % colors.length] };
+        });
+
+      const grandTotal = carTotals.reduce((acc, item) => acc + item.total, 0);
+      const maxVal = Math.max(...carTotals.map(x => x.total), 1);
+
+      const radius = 44;
+      const circ = 2 * Math.PI * radius;
+      let offset = 0;
+      const circles = carTotals.filter(x => x.total > 0 && grandTotal > 0).map(x => {
+        const len = (x.total / grandTotal) * circ;
+        const el = `<circle cx="56" cy="56" r="${radius}" fill="none" stroke="${x.color}" stroke-width="14" stroke-dasharray="${len} ${circ}" stroke-dashoffset="${-offset}" transform="rotate(-90 56 56)"/>`;
+        offset += len;
+        return el;
+      }).join('');
+
+      document.getElementById('balance-donut').innerHTML = `
+        <svg width="112" height="112" viewBox="0 0 112 112">
+          <circle cx="56" cy="56" r="${radius}" fill="none" stroke="#e2e8f0" stroke-width="14"/>
+          ${circles}
+          <text x="56" y="53" text-anchor="middle" font-size="9" fill="#64748b">TOTAL</text>
+          <text x="56" y="66" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">${formatMoney(grandTotal)}</text>
+        </svg>
+      `;
+
+      document.getElementById('balance-legend').innerHTML = carTotals.map(x => {
+        const pct = grandTotal > 0 ? Math.round((x.total / grandTotal) * 100) : 0;
+        return `
+          <div class="flex items-center justify-between gap-2">
+            <span class="flex items-center gap-2 truncate">
+              <span class="w-3 h-3 rounded-full shrink-0" style="background:${x.color}"></span>
+              <span class="truncate">${x.car.brand} ${x.car.model}</span>
+            </span>
+            <strong class="shrink-0">${pct}% • ${formatMoney(x.total)}</strong>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('balance-list').innerHTML = carTotals.map(x => {
+        const width = grandTotal > 0 ? Math.round((x.total / maxVal) * 100) : 0;
+        return `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-2">
+            <div class="flex items-center justify-between text-sm font-semibold">
+              <span>${x.car.brand} ${x.car.model} (${x.car.plate})</span>
+              <span class="text-red-600">${formatMoney(x.total)}</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+              <div class="h-full rounded-full bg-red-600" style="width:${width}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('balance-rentals').innerHTML = filteredRentals.map(r => `
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+          <div class="text-xs space-y-0.5">
+            <p class="font-bold text-sm">${r.carLabel} • ${r.clientName}</p>
+            <p class="text-slate-500">${formatDateTimeBR(r.startDate, r.startTime)} até ${formatDateTimeBR(r.endDate, r.endTime)} • ${r.durationLabel || `${r.days} diária(s)`} • ${formatMoney(r.total)}</p>
+          </div>
+          <button onclick="openDocByRentalId('${r.id}')" class="px-3 py-1.5 rounded-xl bg-red-600 text-white text-xs font-semibold">PDF</button>
+        </div>
+      `).join('') || '<p class="text-xs text-slate-500 text-center py-2">Nenhuma locação no período.</p>';
+    }
+
+    function drawFuelGaugeCanvas(canvas) {
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const cx = w / 2;
+      const cy = h - 18;
+      const r = Math.min(w * 0.36, h - 28);
+
+      // Arco base cinza
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, Math.PI, 0, false);
+      ctx.lineWidth = 10;
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineCap = 'round';
+      ctx.stroke();
+
+      // Faixa vermelha de reserva (R/E)
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, Math.PI, Math.PI * 1.22, false);
+      ctx.lineWidth = 10;
+      ctx.strokeStyle = '#dc2626';
+      ctx.lineCap = 'round';
+      ctx.stroke();
+
+      // Ponteiro central
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx, cy - r + 8);
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = '#0f172a';
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, 7, 0, Math.PI * 2);
+      ctx.fillStyle = '#dc2626';
+      ctx.fill();
+
+      // Rótulos
+      ctx.font = 'bold 12px Arial, sans-serif';
+      ctx.fillStyle = '#dc2626';
+      ctx.textAlign = 'left';
+      ctx.fillText('R/E', 8, h - 4);
+
+      ctx.fillStyle = '#334155';
+      ctx.textAlign = 'center';
+      ctx.fillText('1/4', cx - r * 0.65, cy - r * 0.48);
+      ctx.fillText('1/2', cx, cy - r - 12);
+      ctx.fillText('3/4', cx + r * 0.65, cy - r * 0.48);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.textAlign = 'right';
+      ctx.fillText('4/4', w - 8, h - 4);
+    }
+
+    function renderChecklistSvgCar() {
+      return `
+        <svg viewBox="0 0 680 185" class="w-full h-44">
+          <g stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+            <g transform="translate(18, 12)">
+              <rect x="10" y="6" width="66" height="138" rx="22" fill="#f8fafc"/>
+              <path d="M18 42 Q43 32 68 42 L64 62 Q43 56 22 62 Z" fill="#cbd5e1"/>
+              <rect x="20" y="62" width="46" height="44" rx="6" fill="#ffffff"/>
+              <path d="M22 106 Q43 112 64 106 L66 122 Q43 128 20 122 Z" fill="#cbd5e1"/>
+              <rect x="2" y="46" width="8" height="14" rx="3" fill="#e2e8f0"/>
+              <rect x="76" y="46" width="8" height="14" rx="3" fill="#e2e8f0"/>
+              <text x="43" y="160" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a" stroke="none">TETO / CAPÔ</text>
+            </g>
+            <g transform="translate(128, 18)">
+              <path d="M12 42 L24 12 L84 12 L96 42 Z" fill="#cbd5e1"/>
+              <rect x="6" y="38" width="96" height="32" rx="8" fill="#f8fafc"/>
+              <rect x="12" y="46" width="18" height="9" rx="3" fill="#fef08a"/>
+              <rect x="78" y="46" width="18" height="9" rx="3" fill="#fef08a"/>
+              <rect x="36" y="49" width="36" height="10" rx="2" fill="#e2e8f0"/>
+              <text x="54" y="88" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a" stroke="none">FRENTE</text>
+            </g>
+            <g transform="translate(128, 108)">
+              <path d="M14 34 L26 8 L82 8 L94 34 Z" fill="#cbd5e1"/>
+              <rect x="6" y="30" width="96" height="32" rx="8" fill="#f8fafc"/>
+              <rect x="12" y="37" width="18" height="10" rx="3" fill="#fecaca"/>
+              <rect x="78" y="37" width="18" height="10" rx="3" fill="#fecaca"/>
+              <rect x="38" y="42" width="32" height="9" rx="2" fill="#e2e8f0"/>
+              <text x="54" y="75" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a" stroke="none">TRASEIRA</text>
+            </g>
+            <g transform="translate(268, 14)">
+              <path d="M14 54 L26 36 L108 32 L166 10 L306 10 L368 34 L386 42 L386 58 L354 58 A22 22 0 0 0 310 58 L122 58 A22 22 0 0 0 78 58 L14 58 Z" fill="#f8fafc"/>
+              <path d="M122 32 L170 15 L234 15 L234 32 Z" fill="#cbd5e1"/>
+              <path d="M242 15 L302 15 L348 32 L242 32 Z" fill="#cbd5e1"/>
+              <circle cx="100" cy="58" r="19" fill="#ffffff"/>
+              <circle cx="100" cy="58" r="11" fill="#e2e8f0"/>
+              <circle cx="332" cy="58" r="19" fill="#ffffff"/>
+              <circle cx="332" cy="58" r="11" fill="#e2e8f0"/>
+              <text x="200" y="88" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a" stroke="none">LATERAL ESQUERDA (MOTORISTA)</text>
+            </g>
+            <g transform="translate(268, 102)">
+              <path d="M14 42 L32 34 L94 10 L234 10 L292 32 L374 36 L386 54 L386 58 L322 58 A22 22 0 0 0 278 58 L90 58 A22 22 0 0 0 46 58 L14 58 Z" fill="#f8fafc"/>
+              <path d="M52 32 L98 15 L158 15 L158 32 Z" fill="#cbd5e1"/>
+              <path d="M166 15 L230 15 L278 32 L166 32 Z" fill="#cbd5e1"/>
+              <circle cx="68" cy="58" r="19" fill="#ffffff"/>
+              <circle cx="68" cy="58" r="11" fill="#e2e8f0"/>
+              <circle cx="300" cy="58" r="19" fill="#ffffff"/>
+              <circle cx="300" cy="58" r="11" fill="#e2e8f0"/>
+              <text x="200" y="80" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a" stroke="none">LATERAL DIREITA (PASSAGEIRO)</text>
+            </g>
+          </g>
+        </svg>
+      `;
+    }
+
+    function openDocByRentalId(id) {
+      const r = state.rentals.find(x => x.id === id);
+      if (!r) return;
+      activeDocRental = r;
+      const car = state.cars.find(c => c.id === r.carId) || {};
+      const l = state.lessor;
+      const lessorNameUpper = (l.name || 'VALDIR CARNEIRO SANTA ROSA').toUpperCase();
+      const lessorAddress = l.address || 'RUA CORONEL JOÃO MENDES, 31, CENTRO – FEIRA DE SANTANA - BA. CEP 44002424';
+      const clientNameUpper = (r.clientName || '').toUpperCase();
+      const clientAddressUpper = (r.address || '-').toUpperCase();
+      const durText = (r.durationLabel || `${r.days} diária(s)`).toUpperCase();
+      const startDt = formatDateTimeBR(r.startDate, r.startTime);
+      const endDt = formatDateTimeBR(r.endDate, r.endTime);
+
+      document.getElementById('doc-contract-sheet').innerHTML = `
+        <div class="text-center border-b-2 border-slate-800 pb-2">
+          <p class="text-[10px] font-bold tracking-widest text-red-700 uppercase">Santa Rosa Locação de Veículos</p>
+          <h2 class="text-sm sm:text-base font-bold mt-0.5">CONTRATO DE LOCAÇÃO DE VEÍCULO POR PRAZO DETERMINADO</h2>
+          <p class="text-[9.5px] text-slate-600">IDENTIFICAÇÃO DAS PARTES CONTRATANTES • Tel/WhatsApp: ${l.phone || '-'}</p>
+        </div>
+
+        <div class="space-y-1.5 border border-slate-300 rounded-lg p-2.5 bg-slate-50 text-justify">
+          <p><strong>LOCADOR:</strong> ${lessorNameUpper}, BRASILEIRO, SOLTEIRO, EMPRESÁRIO, inscrito no CPF sob o nº. ${l.doc || '88731030572'}, portador do RG nº. 0294088-72, expedido por SSP/BA, residente e domiciliado em ${lessorAddress.toUpperCase()}.</p>
+          <p><strong>LOCATÁRIO:</strong> ${clientNameUpper}, BRASILEIRO, SOLTEIRO, AUTÔNOMO, inscrito no CPF sob o nº ${r.cpf || '-'}, portador do RG nº ${r.rg || '-'} Expedido por SSP/BA, CNH nº ${r.cnh || '-'}, Tel/WhatsApp: ${r.phone || '-'}, residente e domiciliado em ${clientAddressUpper}.</p>
+          <p>As partes acima identificadas têm, entre si, justo e acertado o presente Contrato de Locação de Automóvel por Prazo Determinado, que se regerá pelas cláusulas seguintes e pelas condições descritas no presente.</p>
+        </div>
+
+        <div class="space-y-1.5 text-justify">
+          <p class="font-bold text-[10px] uppercase text-slate-700 pt-0.5">DO OBJETO DO CONTRATO</p>
+          <p><strong>Cláusula 1ª.</strong> O presente contrato tem como OBJETO a locação de um automóvel marca <strong>${(car.brand || '').toUpperCase()}/${(car.model || '').toUpperCase()}</strong>, COR <strong>${(car.color || '-').toUpperCase()}</strong>, PLACA <strong>${(car.plate || '-').toUpperCase()}</strong>, ANO <strong>${car.year || '-'}</strong>, RENAVAM <strong>${car.renavam || '-'}</strong>, de propriedade do LOCADOR.</p>
+          <p><strong>Cláusula 2ª.</strong> O automóvel, objeto deste contrato, será utilizado exclusivamente pelo LOCATÁRIO para uso pessoal e profissional, não sendo permitido, em nenhuma hipótese, o seu uso por terceiros ou para fins diversos sob pena de rescisão contratual e o pagamento da multa prevista na Cláusula 7ª. Não se responsabilizando o LOCADOR pelo uso indevido em práticas ilícitas, conforme a legislação em vigor. Após a assinatura deste Instrumento, o LOCATÁRIO declara que após a realização do LAUDO de Inspeção pessoal do referido veículo, o mesmo foi entregue em perfeitas condições de uso.</p>
+          <p class="pl-3"><strong>Parágrafo único.</strong> Fica o LOCATÁRIO responsável por seguir as diretrizes e atender às exigências de credenciamento das referidas plataformas.</p>
+
+          <p class="font-bold text-[10px] uppercase text-slate-700 pt-0.5">DA DEVOLUÇÃO</p>
+          <p><strong>Cláusula 3ª.</strong> O LOCATÁRIO deverá devolver o automóvel ao LOCADOR nas mesmas condições em que estava quando o recebeu, ou seja, em perfeitas condições de uso, conforme laudo de vistoria anexo, respondendo pelos danos ou prejuízos causados.</p>
+
+          <p class="font-bold text-[10px] uppercase text-slate-700 pt-0.5">DO PRAZO</p>
+          <p><strong>Cláusula 4ª.</strong> A presente locação terá o lapso temporal de validade de <strong>${durText}</strong>, podendo ser renovado por vontade das partes, iniciando em <strong>${startDt}</strong> e terminando em <strong>${endDt}</strong>, data e horário nos quais o automóvel deverá ser devolvido no estado em que foi locado, sem avarias.</p>
+          <p><strong>Cláusula 5ª.</strong> Se o LOCATÁRIO não restituir o automóvel na data estipulada, deverá pagar, enquanto detiver em seu poder, o aluguel que o LOCADOR arbitrar, e responderá pelo dano que o automóvel venha a sofrer mesmo se proveniente de caso fortuito ou força maior.</p>
+
+          <p class="font-bold text-[10px] uppercase text-slate-700 pt-0.5">DA RESCISÃO</p>
+          <p><strong>Cláusula 6ª.</strong> É assegurada às partes a rescisão do presente contrato a qualquer momento, desde que haja comunicação à outra parte com antecedência mínima de 10 (dez) dias.</p>
+          <p class="pl-3"><strong>Parágrafo único.</strong> O inadimplemento contratual de quaisquer das partes justifica a rescisão, dispensado o prazo de comunicação.</p>
+          <p><strong>Cláusula 7ª.</strong> O descumprimento de qualquer das cláusulas por parte dos contratantes ensejará a rescisão deste instrumento e o devido pagamento de multa, pela parte inadimplente no valor de <strong>R$ 500,00 (QUINHENTOS REAIS)</strong>; DEIXADO O CAUÇÃO NO VALOR DE <strong>R$ 1.000,00 (MIL REAIS)</strong> PARA RETORNAR QUANDO DEVOLVER O VEÍCULO.</p>
+
+          <p class="font-bold text-[10px] uppercase text-slate-700 pt-0.5">DO PAGAMENTO E DA MULTA POR INADIMPLEMENTO</p>
+          <p><strong>Cláusula 8ª.</strong> O valor da locação é de <strong>${formatMoney(r.total)}</strong> DURANTE <strong>${durText}</strong> de uso (${formatMoney(r.daily)}/diária), via <strong>${r.payment}</strong>, devendo ser adimplido por meio de transferência bancária para a conta de <strong>${lessorNameUpper}</strong>, no banco <strong>MERCADO PAGO</strong>, Agência <strong>0001</strong>, Conta Corrente nº. <strong>2375378638-7</strong>.</p>
+          <p class="pl-3"><strong>Parágrafo único.</strong> Em caso de inadimplemento, incidirão multa de 3% ao dia, a partir de 1 dia de atraso o contrato estará automaticamente rescindindo, e o veículo deverá ser restituído ao LOCADOR conforme vistoria feita.</p>
+
+          <p class="font-bold text-[10px] uppercase text-slate-700 pt-0.5">DA MULTA, IMPOSTOS E ENCARGOS INCIDENTES SOB O VEÍCULO</p>
+          <p><strong>Cláusula 9ª.</strong> Fica o LOCATÁRIO responsável pelas multas de trânsito que eventualmente cometer, incluindo a transferência de pontuação e pagamento dos valores, devendo para tal disponibilizar a documentação requerida e no prazo indicado pelo Departamento de Trânsito de BAHIA – DETRAN/BA. OBS: A troca do óleo, desgastes decorrentes de mau uso, e por falta de manutenção do LOCATÁRIO será de responsabilidade do mesmo.</p>
+          <p><strong>Cláusula 10ª.</strong> Os impostos e encargos incidentes sobre o veículo, IPVA, seguro DPVAT, Licenciamento anual serão suportados exclusivamente pelo LOCADOR.</p>
+          <p><strong>Cláusula 11ª.</strong> Os valores a título de seguro contra furto, roubo e acidentes contratado para o veículo serão suportados pelo LOCADOR.</p>
+          <p class="pl-3"><strong>Parágrafo único.</strong> Em caso de sinistro ocasionado por culpa ou dolo do LOCATÁRIO, este ficará responsável pelo pagamento da franquia de seguro (10% FIPE).</p>
+
+          <p class="font-bold text-[10px] uppercase text-slate-700 pt-0.5">DO FORO</p>
+          <p><strong>Cláusula Nª.</strong> Para dirimir quaisquer controvérsias oriundas do CONTRATO, as partes elegem o foro da comarca de <strong>${(l.city || 'IAÇU - BA').toUpperCase()}</strong>. Por estarem assim justos e contratados, firmam o presente instrumento, em duas vias de igual teor, juntamente com 2 (duas) testemunhas.</p>
+          ${r.obs ? `<p><strong>OBSERVAÇÕES:</strong> ${r.obs}</p>` : ''}
+        </div>
+
+        <p class="pt-1 text-center text-[10.5px] font-semibold">${formatDateExtensoBA(r.startDate)}.</p>
+
+        <div class="grid grid-cols-2 gap-6 pt-7 text-center">
+          <div class="border-t border-slate-800 pt-1">
+            <p class="font-bold">${clientNameUpper}</p>
+            <p class="text-[9.5px] text-slate-500">LOCATÁRIO</p>
+          </div>
+          <div class="border-t border-slate-800 pt-1">
+            <p class="font-bold">${lessorNameUpper}</p>
+            <p class="text-[9.5px] text-slate-500">LOCADOR</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-6 pt-5 text-center text-[9.5px] text-slate-600">
+          <div class="border-t border-slate-500 pt-1">Testemunha 1 • CPF: ___________________</div>
+          <div class="border-t border-slate-500 pt-1">Testemunha 2 • CPF: ___________________</div>
+        </div>
+      `;
+
+      document.getElementById('chk-lessor-contact').textContent = `${l.name || 'Valdir Carneiro Santa Rosa'} • Tel: ${l.phone || '-'}`;
+      document.getElementById('chk-dates').innerHTML = `
+        <p><strong>SAÍDA:</strong> ${startDt}</p>
+        <p><strong>PREV. DEVOL.:</strong> ${endDt}</p>
+        <p><strong>CONTRATO:</strong> ${r.id.slice(-6).toUpperCase()}</p>
+      `;
+      document.getElementById('chk-info').innerHTML = `
+        <p class="font-bold text-[11px]">1. IDENTIFICAÇÃO DO LOCATÁRIO / CONDUTOR PRINCIPAL</p>
+        <p><strong>NOME:</strong> ${r.clientName} &nbsp;|&nbsp; <strong>CPF:</strong> ${r.cpf || '-'} &nbsp;|&nbsp; <strong>RG:</strong> ${r.rg || '-'} &nbsp;|&nbsp; <strong>TEL:</strong> ${r.phone || '-'}</p>
+        <p><strong>ENDEREÇO:</strong> ${r.address || '-'}</p>
+        <p class="font-bold text-[11px] pt-1 border-t border-slate-300">2. IDENTIFICAÇÃO DO VEÍCULO E HODÔMETRO</p>
+        <p><strong>VEÍCULO:</strong> ${car.brand || ''} ${car.model || ''} &nbsp;|&nbsp; <strong>PLACA:</strong> ${car.plate || '-'} &nbsp;|&nbsp; <strong>ANO:</strong> ${car.year || '-'} &nbsp;|&nbsp; <strong>COR:</strong> ${car.color || '-'}</p>
+      `;
+      document.getElementById('chk-car-svg').innerHTML = renderChecklistSvgCar();
+      drawFuelGaugeCanvas(document.querySelector('[data-fuel-canvas]'));
+
+      const obsText = r.obs ? `<p class="text-[10.5px] text-slate-800 mb-1">${r.obs}</p>` : '';
+      document.getElementById('chk-obs').innerHTML = `
+        ${obsText}
+        <div class="manual-lines">
+          <div class="manual-line"></div>
+          <div class="manual-line"></div>
+          <div class="manual-line"></div>
+        </div>
+      `;
+
+      document.getElementById('chk-out-date').textContent = startDt;
+      document.getElementById('chk-in-date').textContent = endDt;
+
+      const items = [
+        'CRLV-e / Doc. Veículo', 'Ar-Condicionado',
+        'Chave / Alarme', 'Som / Multimídia',
+        'Manual / Cartão Assist.', 'Vidros / Travas Elétr.',
+        'Faróis Alto / Baixo', 'Limpador / Esguicho',
+        'Setas / Luz Freio e Ré', 'Buzina / Painel Alerta',
+        'Pneu Estepe', 'Macaco / Chave Roda',
+        'Triângulo Sinalização', 'Calotas / Rodas Liga',
+        'Tapetes (Jogo Compl.)', 'Nível Óleo / Água OK'
+      ];
+      let rows = '';
+      for (let i = 0; i < items.length; i += 2) {
+        rows += `<tr>
+          <td>${items[i] || ''}</td>
+          <td class="text-center whitespace-nowrap">☐ S &nbsp; ☐ N</td>
+          <td class="text-center whitespace-nowrap">☐ S &nbsp; ☐ N</td>
+          <td>${items[i + 1] || ''}</td>
+          <td class="text-center whitespace-nowrap">☐ S &nbsp; ☐ N</td>
+          <td class="text-center whitespace-nowrap">☐ S &nbsp; ☐ N</td>
+        </tr>`;
+      }
+      document.getElementById('chk-items').innerHTML = rows;
+      document.getElementById('doc-modal').classList.remove('hidden');
+    }
+
+    async function sendDocWhatsApp() {
+      if (!activeDocRental) return;
+      const r = activeDocRental;
+      const fileName = `Contrato_2Vias_Checklist_${r.clientName.replace(/\s+/g, '_')}_${r.id.slice(-6).toUpperCase()}.pdf`;
+
+      showToast('Gerando PDF (2 vias do contrato + checklist)...');
+      const pdfBlob = await buildContractChecklistPdfBlob();
+
+      if (!pdfBlob) {
+        showToast('Não foi possível gerar o PDF. Use Imprimir / PDF.');
+        return;
+      }
+
+      const file = new File([pdfBlob], fileName, { type: 'application/pdf' });
+
+      try {
+        if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+          await navigator.share({
+            files: [file],
+            title: 'Contrato (2 vias) & Checklist - Santa Rosa Locação',
+            text: `Contrato ${r.id.slice(-6).toUpperCase()} - ${r.clientName}`
+          });
+          showToast('PDF pronto para envio no WhatsApp.');
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+
+      const blobUrl = URL.createObjectURL(pdfBlob);
+      const a = document.createElement('a');
+      a.href = blobUrl;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 4000);
+      showToast('PDF baixado. Abra o WhatsApp e anexe o arquivo.');
+    }
+
+    function trimCanvasBottom(canvas, pad = 12) {
+      const ctx = canvas.getContext('2d');
+      const { width, height } = canvas;
+      const data = ctx.getImageData(0, 0, width, height).data;
+      let lastY = 0;
+
+      for (let y = height - 1; y >= 0; y--) {
+        const rowStart = y * width * 4;
+        for (let x = 0; x < width; x++) {
+          const i = rowStart + x * 4;
+          if (data[i] < 248 || data[i + 1] < 248 || data[i + 2] < 248) {
+            lastY = y;
+            y = -1;
+            break;
+          }
+        }
+      }
+
+      const targetH = Math.min(height, Math.max(40, lastY + pad));
+      if (targetH >= height - 4) return canvas;
+
+      const trimmed = document.createElement('canvas');
+      trimmed.width = width;
+      trimmed.height = targetH;
+      const tctx = trimmed.getContext('2d');
+      tctx.fillStyle = '#ffffff';
+      tctx.fillRect(0, 0, width, targetH);
+      tctx.drawImage(canvas, 0, 0, width, targetH, 0, 0, width, targetH);
+      return trimmed;
+    }
+
+    async function captureSheetA4(sourceEl) {
+      const stage = document.createElement('div');
+      stage.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;padding:6px;background:#ffffff;color:#0f172a;box-sizing:border-box;z-index:-1;';
+
+      const clone = sourceEl.cloneNode(true);
+      clone.classList.remove('page-break', 'rounded-xl', 'shadow', 'p-5', 'sm:p-7', 'p-3');
+      clone.style.cssText = 'width:100%;max-width:100%;box-sizing:border-box;background:#ffffff;color:#0f172a;padding:0;margin:0;border-radius:0;box-shadow:none;font-size:10px;line-height:1.25;';
+      clone.querySelectorAll('.overflow-x-auto').forEach(el => {
+        el.style.overflow = 'visible';
+      });
+      clone.querySelectorAll('table').forEach(tbl => {
+        tbl.style.minWidth = '0';
+        tbl.style.width = '100%';
+      });
+      clone.querySelectorAll('th, td').forEach(cell => {
+        cell.style.padding = '3px 5px';
+        cell.style.fontSize = '9.5px';
+      });
+      clone.querySelectorAll('svg').forEach(svg => {
+        svg.style.height = '125px';
+      });
+      clone.querySelectorAll('canvas[data-fuel-canvas]').forEach(cvs => {
+        cvs.width = 360;
+        cvs.height = 84;
+        cvs.style.width = '100%';
+        cvs.style.height = '54px';
+        drawFuelGaugeCanvas(cvs);
+      });
+      clone.querySelectorAll('.manual-line').forEach(line => {
+        line.style.height = '16px';
+        line.style.borderBottom = '1px solid #64748b';
+      });
+
+      stage.appendChild(clone);
+      document.body.appendChild(stage);
+
+      try {
+        const canvas = await html2canvas(stage, {
+          scale: 1.5,
+          useCORS: true,
+          backgroundColor: '#ffffff',
+          width: 794,
+          windowWidth: 794,
+          scrollX: 0,
+          scrollY: 0
+        });
+        return trimCanvasBottom(canvas, 6);
+      } finally {
+        stage.remove();
+      }
+    }
+
+    async function buildContractChecklistPdfBlob() {
+      if (!window.html2canvas || !window.jspdf || !window.jspdf.jsPDF) return null;
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const pageHeight = pdf.internal.pageSize.getHeight();
+      const margin = 4;
+      const usableW = pageWidth - margin * 2;
+      const usableH = pageHeight - margin * 2;
+
+      const contractEl = document.getElementById('doc-contract-sheet');
+      const checklistEl = document.getElementById('doc-checklist-sheet');
+
+      if (!contractEl || !checklistEl) return null;
+
+      // Captura 1x o contrato e coloca em 2 páginas (1ª via cliente + 2ª via locadora)
+      const contractCanvas = await captureSheetA4(contractEl);
+      const contractNaturalH = (contractCanvas.height * usableW) / contractCanvas.width;
+      const contractDrawH = Math.min(usableH, contractNaturalH);
+      const contractImg = contractCanvas.toDataURL('image/jpeg', 0.92);
+
+      // Página 1: 1ª via do Contrato
+      pdf.addImage(contractImg, 'JPEG', margin, margin, usableW, contractDrawH);
+
+      // Página 2: 2ª via do Contrato
+      pdf.addPage();
+      pdf.addImage(contractImg, 'JPEG', margin, margin, usableW, contractDrawH);
+
+      // Página 3: Checklist
+      const checklistCanvas = await captureSheetA4(checklistEl);
+      const checklistNaturalH = (checklistCanvas.height * usableW) / checklistCanvas.width;
+      const checklistDrawH = Math.min(usableH, checklistNaturalH);
+      const checklistImg = checklistCanvas.toDataURL('image/jpeg', 0.92);
+
+      pdf.addPage();
+      pdf.addImage(checklistImg, 'JPEG', margin, margin, usableW, checklistDrawH);
+
+      return pdf.output('blob');
+    }
+
+    function openPrintWindow() {
+      if (!activeDocRental) return false;
+      const contractHtml = document.getElementById('doc-contract-sheet').innerHTML;
+      const checklistHtml = document.getElementById('doc-checklist-sheet').innerHTML;
+
+      const html = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Contrato (2 vias) - Santa Rosa Locação</title><style>
+        @page{size:A4 portrait;margin:8mm}
+        body{font-family:Arial,sans-serif;color:#0f172a;margin:0;font-size:10.5px;line-height:1.3}
+        .sheet{page-break-after:always}
+        .sheet:last-child{page-break-after:auto}
+        table{width:100%;border-collapse:collapse}
+        th,td{border:1px solid #64748b;padding:4px 6px;font-size:10px}
+        th{background:#e2e8f0;text-align:left}
+        .grid{display:grid;gap:6px}
+        .grid-cols-2,.grid-cols-3{grid-template-columns:repeat(2,minmax(0,1fr))}
+        .border{border:1px solid #334155;padding:6px;border-radius:6px}
+        .text-center{text-align:center}
+        .text-justify{text-align:justify}
+        .whitespace-nowrap{white-space:nowrap}
+        .manual-line{border-bottom:1px solid #64748b;height:16px;width:100%}
+      </style></head><body>
+        <div class="sheet">${contractHtml}</div>
+        <div class="sheet">${contractHtml}</div>
+        <div class="sheet">${checklistHtml}</div>
+        <script>window.onload=function(){setTimeout(function(){window.print();},250);};<\/script>
+      </body></html>`;
+
+      const win = window.open('', '_blank');
+      if (win) {
+        win.document.open();
+        win.document.write(html);
+        win.document.close();
+        return true;
+      }
+      return false;
+    }
+
+    function printDoc() {
+      const opened = openPrintWindow();
+      if (!opened) {
+        try {
+          window.print();
+          showToast('Abrindo impressão...');
+        } catch {
+          showToast('Use o menu Compartilhar do navegador para salvar em PDF.');
+        }
+      }
+    }
+
+    function closeDocModal() {
+      document.getElementById('doc-modal').classList.add('hidden');
+    }
+
+    applyTheme();
+    renderFleet();
+  </script>
+</body>
+</html>
